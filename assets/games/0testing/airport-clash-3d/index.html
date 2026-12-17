@@ -1,0 +1,172 @@
+<!-- 1751278771596 -->
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="./patch/cloner-v27.js"></script>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui" />	
+	
+    <meta name="author" content="Freeway Interactive, html5@3wayint.com" />
+	
+	<title>Airport Clash 3D</title>
+        
+    <script type="text/javascript">
+        var GAME_ID = 'airport';
+        var WASM_FILE_EXT = 'wasm';
+		var _DEBUG = false; // REMEMBERME
+		if (_DEBUG) alert('_DEBUG');
+	</script>
+
+    <script src="jquery-3.3.1.min.js" type="text/javascript"></script>
+    
+    <!-- Google Analytics / Poki tracking removed -->
+    <script>
+      // Stub gtag so main.js doesn't error
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      var addthis_share = {};
+    </script>  
+	
+    <script  	src="main.js"></script>    
+	<link      href="main.css" rel="stylesheet" type="text/css" />
+	
+	<script src="./patch/poki/sdk-v2.js"></script>
+</head>
+
+<body oncontextmenu="return false;">	
+	<div id="viewport">
+        <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+        
+        <div id="preloader">
+            <div class="meter animate">
+                <span style="width: 5%"><span></span></span>
+            </div>
+		</div>
+	</div>    
+        
+    <script type="text/javascript">
+		// Ad-free stubs: resolve immediately without showing ads
+		function JS_ShowPokiVideoAd(type, on_finish) {
+			console.log('JS_ShowPokiVideoAd (stubbed, no ad)', type);
+			if (typeof on_finish === 'function') {
+				// For rewarded ads, grant the reward; for midroll just continue
+				on_finish(true);
+			}
+		}
+		
+		function JS_SubmitNewAchievement(id) {
+			console.log('JS_SubmitNewAchievement', id);
+			if (window.PokiSDK && typeof PokiSDK.happyTime === 'function') {
+				PokiSDK.happyTime(0.25);
+			}
+		}
+				
+		function JS_OnEnteredLobby() {
+			console.log('JS_OnEnteredLobby');
+			if (window.PokiSDK && typeof PokiSDK.gameLoadingFinished === 'function') {
+				PokiSDK.gameLoadingFinished();
+			}
+		}
+		
+		function JS_OnPlayButton() {
+			console.log('JS_OnPlayButton');
+			if (window.PokiSDK && typeof PokiSDK.gameplayStart === 'function') {
+				PokiSDK.gameplayStart();
+			}
+		}
+		
+		function JS_OnPlayerDeath() {
+			console.log('JS_OnPlayerDeath');
+			if (window.PokiSDK && typeof PokiSDK.gameplayStop === 'function') {
+				PokiSDK.gameplayStop();
+			}
+		}
+		
+		function JS_OnPlayerRessurected() {
+			console.log('JS_OnPlayerRessurected');
+			if (window.PokiSDK && typeof PokiSDK.gameplayStart === 'function') {
+				PokiSDK.gameplayStart();
+			}
+		}
+		
+		function JS_OnMatchResults(victory, score, stars) {
+			console.log('JS_OnMatchResults', victory, score, stars);
+			if (window.PokiSDK && typeof PokiSDK.gameplayStop === 'function') {
+				PokiSDK.gameplayStop();
+			}
+		}
+		
+		function on_init_done() {
+			if (window.PokiSDK && typeof PokiSDK.gameLoadingStart === 'function') {
+				PokiSDK.gameLoadingStart();
+			}
+			
+			var orig_progress_fn = window.UpdateProgressBar;
+				
+			window.UpdateProgressBar = function (value) {
+				orig_progress_fn && orig_progress_fn(value);
+				
+				if (window.PokiSDK && typeof PokiSDK.gameLoadingProgress === 'function') {
+					PokiSDK.gameLoadingProgress({
+						percentageDone: value
+					});
+				}
+			};
+		}
+	
+		(function () {
+			// Prefer a fully stubbed PokiSDK if the real one is missing or fails
+			function ensurePokiStubs() {
+				if (!window.PokiSDK) {
+					window.PokiSDK = {};
+				}
+				var methods = [
+					'init', 'commercialBreak', 'rewardedBreak', 'gameLoadingStart',
+					'gameLoadingFinished', 'gameLoadingProgress', 'gameplayStart',
+					'gameplayStop', 'happyTime', 'setDebug'
+				];
+				methods.forEach(function (m) {
+					if (typeof window.PokiSDK[m] !== 'function') {
+						window.PokiSDK[m] = (m === 'commercialBreak' || m === 'rewardedBreak' || m === 'init')
+							? function () { return Promise.resolve(true); }
+							: function () {};
+					}
+				});
+				// Force ad breaks to resolve immediately with reward granted
+				window.PokiSDK.commercialBreak = function () {
+					console.log('PokiSDK.commercialBreak (stubbed)');
+					return Promise.resolve();
+				};
+				window.PokiSDK.rewardedBreak = function () {
+					console.log('PokiSDK.rewardedBreak (stubbed)');
+					return Promise.resolve(true);
+				};
+			}
+
+			ensurePokiStubs();
+
+			if (window.PokiSDK && typeof PokiSDK.init === 'function') {
+				PokiSDK.init().then(
+					function () {
+						console.log("PokiSDK initialized (ads disabled)");
+						on_init_done();
+					}
+				).catch(
+					function () {
+						console.log("PokiSDK init failed / adblock path");
+						on_init_done();
+					}
+				);
+			} else {
+				on_init_done();
+			}
+						
+			if (_DEBUG && window.PokiSDK && typeof PokiSDK.setDebug === 'function')
+				PokiSDK.setDebug(true);
+		})();
+			
+	</script>
+	
+</body>
+</html>
